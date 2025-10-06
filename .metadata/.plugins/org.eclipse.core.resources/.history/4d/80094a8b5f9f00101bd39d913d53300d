@@ -1,0 +1,5 @@
+package com.userservice.serviceimp;
+
+public class UserServiceImp {
+
+}

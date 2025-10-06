@@ -1,0 +1,15 @@
+package com.userservice.utility;
+
+import java.security.Key;
+
+import org.springframework.stereotype.Component;
+
+import io.jsonwebtoken.security.Keys;
+
+
+@Component
+public class JwtUtils {
+
+	private final String secretKey = "mahabharatramayanyuddha";
+	private final Key key = Keys.hmacShaKeyFor(secretKey.getBytes());
+}

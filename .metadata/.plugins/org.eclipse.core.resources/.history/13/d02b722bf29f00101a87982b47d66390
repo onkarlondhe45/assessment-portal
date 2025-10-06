@@ -1,0 +1,21 @@
+spring.application.name=api-gateway-service
+server.port=9091
+
+# === User Service Routes ===
+
+# Public login route
+spring.cloud.gateway.routes[0].id=user-service-auth
+spring.cloud.gateway.routes[0].uri=http://localhost:9090
+spring.cloud.gateway.routes[0].predicates[0]=Path=/auth/**
+
+# Secured user routes
+spring.cloud.gateway.routes[1].id=user-service-users
+spring.cloud.gateway.routes[1].uri=http://localhost:9090
+spring.cloud.gateway.routes[1].predicates[0]=Path=/api/v1/users/**
+spring.cloud.gateway.routes[1].filters[0]=StripPrefix=2
+
+# === Notification Service Routes ===
+spring.cloud.gateway.routes[2].id=notification-service
+spring.cloud.gateway.routes[2].uri=http://localhost:9093
+spring.cloud.gateway.routes[2].predicates[0]=Path=/api/v1/notifications/**
+spring.cloud.gateway.routes[2].filters[0]=StripPrefix=2

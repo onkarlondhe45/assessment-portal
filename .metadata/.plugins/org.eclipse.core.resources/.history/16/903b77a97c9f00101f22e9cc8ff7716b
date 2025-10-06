@@ -1,0 +1,40 @@
+package com.userservice.security;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+
+import com.userservice.utility.CustomUserDetailsService;
+
+import lombok.RequiredArgsConstructor;
+
+@Configuration
+@RequiredArgsConstructor
+public class SecurityConfig {
+
+	private final CustomUserDetailsService customUserDetailsService;
+
+	@Bean
+	AuthenticationManager authenticationManager(HttpSecurity security, PasswordEncoder encoder) throws Exception {
+		return security.getSharedObject(AuthenticationManagerBuilder.class).userDetailsService(customUserDetailsService)
+				.passwordEncoder(encoder).and().build();
+	}
+
+	@Bean
+	PasswordEncoder passwordEncoder() {
+		return new BCryptPasswordEncoder();
+	}
+
+	@Bean
+	SecurityFilterChain filterChain(HttpSecurity httpSecurity) throws Exception {
+		httpSecurity.csrf().disable().authorizeHttpRequests().requestMatchers("/auth/**","/users/create").permitAll().anyRequest()
+				.authenticated();
+
+		return httpSecurity.build();
+	}
+}

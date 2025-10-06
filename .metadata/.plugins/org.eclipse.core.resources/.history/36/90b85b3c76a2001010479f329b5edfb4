@@ -1,0 +1,9 @@
+package com.questionservice.entity;
+
+public class QuestionOption {
+
+	private long id;
+	private long questionId;
+	private String option_text;
+	private boolean is_correct;
+}

@@ -1,0 +1,5 @@
+package com.questionservice.serviceimpl;
+
+public class QuestionServiceImp {
+
+}

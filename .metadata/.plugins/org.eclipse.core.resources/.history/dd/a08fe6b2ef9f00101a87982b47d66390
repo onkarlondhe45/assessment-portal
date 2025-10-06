@@ -1,0 +1,21 @@
+spring.application.name=notification-service
+
+server.port=9093
+
+spring.kafka.bootstrap-servers=localhost:9092
+spring.kafka.consumer.group-id=notification-service-group
+spring.kafka.consumer.key-deserializer=org.apache.kafka.common.serialization.StringDeserializer
+spring.kafka.consumer.value-deserializer=org.apache.kafka.common.serialization.StringDeserializer
+
+#Email configuration
+spring.mail.host=smtp.gmail.com
+spring.mail.port=587
+spring.mail.username=onkarrameshlondhe@gmail.com
+spring.mail.password=tdllqmitxgmkfjxt
+spring.mail.properties.mail.smtp.auth=true
+spring.mail.properties.mail.smtp.starttls.enable=true
+
+#redis configuration
+spring.redis.host=localhost
+spring.redis.port=9094
+spring.redis.timeout=60000

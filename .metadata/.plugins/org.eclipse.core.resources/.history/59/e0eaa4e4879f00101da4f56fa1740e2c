@@ -1,0 +1,15 @@
+spring.application.name=api-gateway-service
+server.port=9091
+
+# === User Service Routes ===
+
+# Public login route
+spring.cloud.gateway.routes[0].id=user-service-auth
+spring.cloud.gateway.routes[0].uri=http://localhost:9090
+spring.cloud.gateway.routes[0].predicates[0]=Path=/auth/**
+
+# Secured user routes
+spring.cloud.gateway.routes[1].id=user-service-users
+spring.cloud.gateway.routes[1].uri=http://localhost:9090
+spring.cloud.gateway.routes[1].predicates[0]=Path=/users/**
+spring.cloud.gateway.routes[1].filters[0]=StripPrefix=1

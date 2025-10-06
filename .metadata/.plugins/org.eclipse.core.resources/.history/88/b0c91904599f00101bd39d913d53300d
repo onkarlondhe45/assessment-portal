@@ -1,0 +1,3 @@
+spring.application.name=user-service
+
+spring.database.username=jdbc:mysql://localhost:3306/users

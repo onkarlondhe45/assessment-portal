@@ -1,0 +1,9 @@
+spring.application.name=api-gateway-service
+server.port=9091
+#===user service routes ===
+spring.cloud.gateway.routes[0].id=user-service
+spring.cloud.gateway.routes[0].uri=http://localhost:9090
+spring.cloud.gateway.routes[0].predicates[0]=path=/users/**
+spring.cloud.gateway.routes[0].predicates[1]=Path=/auth/**
+
+#===question service routes===

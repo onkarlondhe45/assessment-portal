@@ -1,0 +1,21 @@
+package com.questionservice.mapper;
+
+import com.questionservice.dtos.QuestionDto;
+import com.questionservice.dtos.QuestionOptionDto;
+import com.questionservice.dtos.QuestionTagsDto;
+import com.questionservice.entity.Question;
+import com.questionservice.entity.QuestionOption;
+import com.questionservice.entity.QuestionTags;
+
+public interface QuestionMapper {
+
+	QuestionDto toDto(Question entity);
+	Question toEntity(QuestionDto dto);
+
+	QuestionOptionDto toDto(QuestionOption entity);
+	QuestionOption toEntity(QuestionOptionDto dto);
+
+	QuestionTagsDto toDto(QuestionTags entity);
+	QuestionTags toEntity(QuestionTagsDto dto);
+
+}

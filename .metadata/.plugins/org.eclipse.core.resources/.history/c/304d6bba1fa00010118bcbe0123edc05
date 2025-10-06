@@ -1,0 +1,65 @@
+package com.notificationservice.service;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
+
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.stereotype.Service;
+
+import com.notificationservice.entity.Notification;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class NotificationCacheService {
+
+    private final RedisTemplate<String, Object> redisTemplate;
+    private static final String NOTIFICATION_KEY_PREFIX = "user:notifications:";
+    private static final long EXPIRATION_HOURS = 24;
+
+    private String getKey(long userId) {
+        return NOTIFICATION_KEY_PREFIX + userId;
+    }
+
+    // Save notification in cache
+    @SuppressWarnings("unchecked")
+    public void cacheNotification(long userId, Notification notification) {
+        String key = getKey(userId);
+        List<Notification> notifications = (List<Notification>) redisTemplate.opsForValue().get(key);
+        if (notifications == null) {
+            notifications = new ArrayList<>();
+        }
+        notifications.add(0, notification); // newest first
+        redisTemplate.opsForValue().set(key, notifications, EXPIRATION_HOURS, TimeUnit.HOURS);
+    }
+
+    // Get notifications
+    @SuppressWarnings("unchecked")
+    public List<Notification> getNotifications(long userId) {
+        List<Notification> notifications = (List<Notification>) redisTemplate.opsForValue().get(getKey(userId));
+        return notifications != null ? notifications : new ArrayList<>();
+    }
+
+    // Clear cache
+    public void clearNotifications(long userId) {
+        redisTemplate.delete(getKey(userId));
+    }
+
+    // Update a notification in cache
+    @SuppressWarnings("unchecked")
+    public void updateNotificationInCache(long userId, Notification updatedNotification) {
+        String key = getKey(userId);
+        List<Notification> notifications = (List<Notification>) redisTemplate.opsForValue().get(key);
+        if (notifications != null) {
+            for (int i = 0; i < notifications.size(); i++) {
+                if (notifications.get(i).getId() == updatedNotification.getId()) {
+                    notifications.set(i, updatedNotification);
+                    break;
+                }
+            }
+            redisTemplate.opsForValue().set(key, notifications, EXPIRATION_HOURS, TimeUnit.HOURS);
+        }
+    }
+}

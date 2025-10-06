@@ -1,0 +1,11 @@
+package com.userservice.service;
+
+import com.userservice.requestdtos.UserRequestDto;
+import com.userservice.responsedtos.UserResponseDto;
+
+public interface UserService {
+
+	UserResponseDto registerUser(UserRequestDto userRequestDto);
+	UserResponseDto getUserById(long id);
+	UserResponseDto updateUserById(UserRequestDto userRequestDto, long id);
+}

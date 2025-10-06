@@ -1,0 +1,54 @@
+package com.questionservice.entity;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
+import com.questionservice.enums.Difficulty;
+import com.questionservice.enums.ExperienceLevel;
+import com.questionservice.enums.QuestionType;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
+@Entity
+public class Question {
+
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private long questionId;
+	private String title;
+	private QuestionType type;
+	private Difficulty difficulty;
+	private ExperienceLevel experienceLevel;
+	private String domain;
+	private String industry;
+	private String role;
+	private String explanation;
+	
+	private List<QuestionOption> options = new ArrayList<>();
+	private List<QuestionTags> tags = new ArrayList<>();
+	// audit field
+	@CreationTimestamp
+	@Column(updatable = false)
+	private LocalDateTime createdAt;
+
+	@UpdateTimestamp
+	private LocalDateTime updatedAt;
+	
+	
+}

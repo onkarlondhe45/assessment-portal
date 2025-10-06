@@ -1,0 +1,71 @@
+package com.userservice.serviceimp;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+import com.userservice.entity.User;
+import com.userservice.enums.Role;
+import com.userservice.event.UserEventPublisher;
+import com.userservice.repository.UserRepository;
+import com.userservice.requestdtos.UserRequestDto;
+import com.userservice.responsedtos.UserResponseDto;
+
+@ExtendWith(MockitoExtension.class)
+class UserServiceImpTest {
+
+    @Mock
+    private UserRepository userRepository;
+
+    @Mock
+    private PasswordEncoder passwordEncoder;
+
+    @Mock
+    private UserEventPublisher eventPublisher;
+
+    @InjectMocks
+    private UserServiceImp userServiceImp;
+
+    private UserRequestDto userRequestDto;
+
+    @BeforeEach
+    void setUp() {
+        userRequestDto = UserRequestDto.builder()
+                .username("Onkar")
+                .email("onkarlondhe04@gmail.com")
+                .password("Pass123")
+                .role(Role.USER)
+                .build();
+    }
+
+    @Test
+    void registerUserTest() {
+        // Arrange
+        String encodedPassword = "EncodedPassword123";
+        when(passwordEncoder.encode("Pass123")).thenReturn(encodedPassword);
+        when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        // Act
+        UserResponseDto response = userServiceImp.registerUser(userRequestDto);
+
+        // Assert
+        assertNotNull(response);
+        assertEquals("Onkar", response.getUsername());
+        assertEquals("onkarlondhe04@gmail.com", response.getEmail());
+
+        // Verify interactions with mocks
+        verify(userRepository).save(any(User.class));
+        verify(passwordEncoder).encode("Pass123");
+        verify(userServiceImp).publishEventAsync(any(UserResponseDto.class));
+    }
+}

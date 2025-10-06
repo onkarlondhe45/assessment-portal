@@ -1,0 +1,5 @@
+package com.questionservice.entity;
+
+public class Question {
+
+}

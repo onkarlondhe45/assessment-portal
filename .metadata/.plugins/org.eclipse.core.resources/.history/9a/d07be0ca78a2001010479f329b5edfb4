@@ -1,0 +1,5 @@
+package com.questionservice.dtos;
+
+public class QuestionOptionsDto {
+
+}

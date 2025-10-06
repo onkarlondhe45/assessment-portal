@@ -1,0 +1,88 @@
+package com.userservice.serviceimp;
+
+import java.util.Map;
+
+import org.springframework.stereotype.Service;
+
+import com.userservice.entity.User;
+import com.userservice.exceptions.UserNotFoundException;
+import com.userservice.repository.UserRepository;
+import com.userservice.requestdtos.UserRequestDto;
+import com.userservice.responsedtos.UserResponseDto;
+import com.userservice.service.UserService;
+import com.userservice.utility.EmailService;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class UserServiceImp implements UserService {
+
+	private final UserRepository userRepository;
+	private final EmailService emailService;
+
+	@Override
+	public UserResponseDto registerUser(UserRequestDto userRequestDto) {
+		User user = User.builder().username(userRequestDto.getUsername()).email(userRequestDto.getEmail())
+				.password(userRequestDto.getPassword()).role(userRequestDto.getRole()).build();
+		userRepository.save(user);
+		
+		String subject = "Welcome to our Assessement Portal!";
+		String body = "Hi " + user.getUsername() + ",\n\n" +
+                "Thank you for registering with us.\n\n" +
+                "Regards,\nMind Spark Technology";
+		emailService.sendEmail(user.getEmail(), subject, body);
+		return mapTODto(user);
+	}
+
+	public UserResponseDto mapTODto(User user) {
+		return UserResponseDto.builder().id(user.getId()).username(user.getUsername()).email(user.getEmail())
+				.role(user.getRole()).createdAt(user.getCreatedAt()).updatedAt(user.getUpdatedAt()).build();
+	}
+
+	@Override
+	public UserResponseDto getUserById(long id) {
+		User user = userRepository.findById(id)
+				.orElseThrow(() -> new UserNotFoundException("user not found with id : " + id));
+		return mapTODto(user);
+	}
+
+	@Override
+	public UserResponseDto updateUserById(UserRequestDto userRequestDto, long id) {
+		User user = userRepository.findById(id)
+				.orElseThrow(() -> new UserNotFoundException("user with user id : " + id + " not found...!"));
+		user.setUsername(userRequestDto.getUsername());
+		user.setEmail(userRequestDto.getEmail());
+		user.setPassword(userRequestDto.getPassword());
+
+		User updateUser = userRepository.save(user);
+
+		return mapTODto(updateUser);
+	}
+
+	@Override
+	public UserResponseDto updateField(long id, Map<String, Object> updates) {
+		User user = userRepository.findById(id)
+				.orElseThrow(() -> new UserNotFoundException("user with user id : " + id + " not found...!"));
+
+		updates.forEach((key, value) -> {
+			switch (key) {
+			case "username" -> user.setUsername((String) value);
+			case "email" -> user.setEmail((String) value);
+			case "password" -> user.setPassword((String) value);
+
+			default -> throw new IllegalArgumentException("Unexpected value: " + key);
+			}
+		});
+		User saveUser = userRepository.save(user);
+		return mapTODto(saveUser);
+	}
+
+	@Override
+	public void deleteUser(long id) {
+		userRepository.findById(id)
+				.orElseThrow(() -> new UserNotFoundException("user with user id : " + id + " not found...!"));
+		userRepository.deleteById(id);
+	}
+
+}

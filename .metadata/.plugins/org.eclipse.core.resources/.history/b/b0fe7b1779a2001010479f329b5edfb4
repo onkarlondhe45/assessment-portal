@@ -1,0 +1,7 @@
+package com.questionservice.dtos;
+
+public class QuestionTagsDto {
+
+	private long id;
+	private String tag;
+}

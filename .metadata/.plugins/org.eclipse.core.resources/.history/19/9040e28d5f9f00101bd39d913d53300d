@@ -1,0 +1,21 @@
+package com.userservice.serviceimp;
+
+import com.userservice.requestdtos.UserRequestDto;
+import com.userservice.responsedtos.UserResponseDto;
+import com.userservice.service.UserService;
+
+public class UserServiceImp implements UserService{
+
+	@Override
+	public UserResponseDto registerUser(UserRequestDto userRequestDto) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public UserResponseDto getUserById(long id) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+}

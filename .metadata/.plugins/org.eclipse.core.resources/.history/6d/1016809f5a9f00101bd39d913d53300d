@@ -1,0 +1,26 @@
+package com.userservice.entity;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.Index;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@Entity
+@Builder
+@Table(name = "users", uniqueConstraints = { @UniqueConstraint(columnNames = "username"),
+		@UniqueConstraint(columnNames = "email") }, indexes = { @Index(name = "idx_username", columnList = "username"),
+				@Index(name = "idx_email", columnList = "email") })
+public class User {
+
+	private Long id;
+	private String username;
+	private String email;
+	private String password;
+}

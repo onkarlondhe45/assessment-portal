@@ -1,0 +1,61 @@
+package com.notificationservice.service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.stereotype.Service;
+
+import com.notificationservice.entity.Notification;
+import com.notificationservice.enums.NotificationType;
+import com.notificationservice.repository.NotificationRepository;
+
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class InAppNotificationService {
+
+	private final NotificationRepository notificationRepository;
+	private final NotificationCacheService cacheService;
+	private final RedisTemplate<String, Object> redisTemplate;
+
+	public void sendInAppNotification(long userId, String message) {
+		Notification notification = Notification.builder().userId(userId).notificationType(NotificationType.IN_APP)
+				.message(message).readFlag(false).createdAt(LocalDateTime.now()).build();
+
+		notificationRepository.save(notification);
+		cacheService.cacheNotification(userId, notification);
+	}
+
+	public List<Notification> getForUser(long userId) {
+		return notificationRepository.findByUserIdOrderByCreatedAtDesc(userId);
+	}
+
+	private String getCacheKey(long notificationId) {
+		return "notification:" + notificationId;
+	}
+
+	@Transactional
+	public void markAsRead(long id) {
+		notificationRepository.findById(id).ifPresent(n -> {
+			n.setReadFlag(true);
+			redisTemplate.delete(getCacheKey(id));
+		});
+	}
+	
+	public void updateNotificationInCache(long userId, Notification updatedNotification) {
+	    List<Notification> notifications = getForUser(userId);
+	    if (notifications != null) {
+	        for (int i = 0; i < notifications.size(); i++) {
+	            if (notifications.get(i).getId() == updatedNotification.getId()) {
+	                notifications.set(i, updatedNotification);
+	                break;
+	            }
+	        }
+	        redisTemplate.opsForValue().set("user:" + userId + ":notifications", notifications);
+	    }
+	}
+
+}

@@ -1,0 +1,5 @@
+package com.notificationservice.events;
+
+public class UserEventConsumer {
+
+}

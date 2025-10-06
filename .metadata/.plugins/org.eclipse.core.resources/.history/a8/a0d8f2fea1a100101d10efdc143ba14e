@@ -1,0 +1,87 @@
+package com.userservice.serviceimp;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Captor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.Spy;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+import com.userservice.entity.User;
+import com.userservice.enums.Role;
+import com.userservice.event.UserEventPublisher;
+import com.userservice.repository.UserRepository;
+import com.userservice.requestdtos.UserRequestDto;
+import com.userservice.responsedtos.UserResponseDto;
+
+@ExtendWith(MockitoExtension.class)
+class UserServiceImpTest {
+
+	@Mock
+	private UserRepository userRepository;
+
+	@Mock
+	private PasswordEncoder passwordEncoder;
+
+	@Mock
+	private UserEventPublisher eventPublisher;
+
+	@Spy
+	@InjectMocks
+	private UserServiceImp userServiceImp;
+
+	@Captor
+	private ArgumentCaptor<User> userCaptor;
+
+	private UserRequestDto userRequestDto;
+
+	@BeforeEach
+	void setUp() {
+
+		UserRequestDto.builder().username("Onkar").email("onkarlondhe04@gmail.com").password("Pass123").role(Role.USER)
+				.build();
+
+	}
+
+	@Test
+	void registerUserTest() {
+		// arrange
+		String encodedPassword = "EncodedPassword123";
+		when(passwordEncoder.encode("Pass123")).thenReturn(encodedPassword);
+		when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArguments());
+
+		// act
+		UserResponseDto registerUser = userServiceImp.registerUser(userRequestDto);
+
+//		assert
+		assertNotNull(registerUser);
+		assertEquals("Onkar", registerUser.getUsername());
+		assertEquals("onkarlondhe04@gmail.com", registerUser.getEmail());
+
+		// assert - save called with correct user
+		verify(userRepository).save(userCaptor.capture());
+		User user = userCaptor.getValue();
+
+		assertEquals("Onkar", user.getUsername());
+		assertEquals("onkarlondhe04@gmail.com", user.getEmail());
+		assertEquals(encodedPassword, user.getPassword());
+		assertEquals(Role.USER, user.getRole());
+
+		// Assert - Password encoded
+		verify(passwordEncoder).encode("password123");
+
+		// Assert - Event published
+		verify(userServiceImp).publishEventAsync(any(UserResponseDto.class));
+
+	}
+}

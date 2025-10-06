@@ -1,0 +1,29 @@
+package com.userservice.security;
+
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+import com.userservice.utility.CustomUserDetailsService;
+
+import lombok.RequiredArgsConstructor;
+
+@Configuration
+@RequiredArgsConstructor
+public class SecurityConfig {
+
+	private final CustomUserDetailsService customUserDetailsService;
+
+	public AuthenticationManager authenticationManager(HttpSecurity security, PasswordEncoder encoder)
+			throws Exception {
+		return security.getSharedObject(AuthenticationManagerBuilder.class).userDetailsService(customUserDetailsService)
+				.passwordEncoder(encoder).and().build();
+	}
+
+	public PasswordEncoder passwordEncoder() {
+		return new BCryptPasswordEncoder();
+	}
+}

@@ -1,0 +1,14 @@
+package com.notificationservice.service;
+
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.stereotype.Service;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class NotificationCacheService {
+
+	private final RedisTemplate<String, Object> redisTemplate;
+	private static final String NOTIFIATION_KEY_PREFIX = "user:notifications:";
+}

@@ -1,0 +1,39 @@
+package com.notificationservice.events;
+
+import java.util.Map;
+
+import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.stereotype.Component;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.notificationservice.service.EmailService;
+import com.notificationservice.service.InAppNotificationService;
+
+import lombok.RequiredArgsConstructor;
+
+@Component
+public class UserEventConsumer {
+	private final EmailService emailService;
+	private final InAppNotificationService inAppService;
+
+	@KafkaListener(topics = "user-events", groupId = "notification-service")
+	    public void listenUserEvents(String message) throws Exception {
+	        ObjectMapper mapper = new ObjectMapper();
+	        Map<String, Object> event = mapper.readValue(message, Map.class);
+
+	        String eventType = (String) event.get("eventType");
+	        String email = (String) event.get("email");
+	        String username = (String) event.get("username");
+
+	        switch (eventType) {
+	            case "USER_REGISTERED":
+	                // 1. Send welcome email
+	                emailService.sendEmail(email, "Welcome " + username, "Thank you for registering!");
+	                // 2. Save in-app notification
+	                inAppService.sendInAppNotification((Integer) event.get("userId"), "Welcome " + username);
+	                break;
+
+	            default:
+	                // Handle other events
+	        }
+}
